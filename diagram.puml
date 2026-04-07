@@ -1,0 +1,127 @@
+@startuml
+title Student Management System UML
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Models" {
+  enum UserJob {
+    student
+    facilitator
+  }
+
+  class UserCreation {
+    +name: str
+    +email: EmailStr
+    +role: UserJob
+  }
+
+  class UserLogin {
+    +id: str
+    +name: str
+    +email: EmailStr
+    +role: UserJob
+  }
+
+  class CourseCreation {
+    +title: str
+    +description: str
+    +facilitator_name: str
+  }
+
+  class CourseResponse {
+    +id: str
+    +title: str
+    +description: str
+    +facilitator_name: str
+  }
+
+  class EnrollmentCreation {
+    +student_id: str
+    +course_id: str
+  }
+
+  class GradesAssignment {
+    +student_id: str
+    +course_id: str
+    +grade: float
+  }
+
+  class EnrollmentResponse {
+    +id: str
+    +student_id: str
+    +course_id: str
+    +grade: Optional[float]
+  }
+}
+
+package "Services" {
+  class userservice <<service>> {
+    +user_from_mongodb(doc): UserLogin
+    +creating_user(user_info): UserLogin
+    +get_user_by_id(user_id): UserLogin
+  }
+
+  class courseservice <<service>> {
+    +course_from_mongodb(doc): CourseResponse
+    +creating_course(course_info): CourseResponse
+    +get_course_by_id(course_id): CourseResponse
+  }
+
+  class enrollmentservice <<service>> {
+    +enroll_student(doc): EnrollmentResponse
+    +assign_grades(doc): EnrollmentResponse
+  }
+}
+
+package "API Routers" {
+  class users_router <<router>> {
+    +create_user(user): UserLogin
+    +get_user_by_id(user_id): UserLogin
+  }
+
+  class courses_router <<router>> {
+    +create_course(course): CourseResponse
+    +get_course(course_id): CourseResponse
+  }
+
+  class enrollments_router <<router>> {
+    +enroll_student(enrollment): EnrollmentResponse
+    +assign_grade(grade_data): EnrollmentResponse
+  }
+}
+
+package "Database" {
+  class database {
+    +Mongo_url: str
+    +Database_name: str
+    +users_collection
+    +courses_collection
+    +enrollments_collection
+  }
+}
+
+UserCreation --> UserJob
+UserLogin --> UserJob
+
+users_router --> userservice
+courses_router --> courseservice
+enrollments_router --> enrollmentservice
+
+userservice --> UserCreation
+userservice --> UserLogin
+courseservice --> CourseCreation
+courseservice --> CourseResponse
+enrollmentservice --> EnrollmentCreation
+enrollmentservice --> GradesAssignment
+enrollmentservice --> EnrollmentResponse
+
+userservice --> database
+courseservice --> database
+enrollmentservice --> database
+
+EnrollmentCreation ..> UserLogin : student_id
+EnrollmentCreation ..> CourseResponse : course_id
+GradesAssignment ..> EnrollmentResponse
+
+@enduml
