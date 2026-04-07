@@ -1,9 +1,10 @@
-from fastapi import FastAPI, HTTPException
-from api import users,courses,enrollments
+from fastapi import FastAPI
+from api import courses, enrollments, users
 
 
+app = FastAPI(title="Student Management System")
 
-app=FastAPI(title="Student Management System")
+
 
 
 app.include_router(users.router)
@@ -11,14 +12,13 @@ app.include_router(courses.router)
 app.include_router(enrollments.router)
 
 
-
 @app.get("/")
 async def root():
     return {"message": "Welcome to Student Management System"}
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
 
+    uvicorn.run(app, host="0.0.0.0", port=8000)
 
 
