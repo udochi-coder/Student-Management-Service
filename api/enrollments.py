@@ -6,7 +6,7 @@ from services import enrollmentservice
 router = APIRouter(prefix="/enrollments", tags=["Enrollments"])
 
 
-@router.post("/enrollments", response_model=EnrollmentResponse)
+@router.post("", response_model=EnrollmentResponse, status_code=201)
 async def enrolling_student(enrollment: EnrollmentCreation):
     return await enrollmentservice.enroll_student(enrollment)
 

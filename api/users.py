@@ -6,7 +6,7 @@ from services import userservice
 
 router = APIRouter(prefix="/users" , tags=["Users"])
 
-@router.post("/users", response_model=UserLogin)
+@router.post("", response_model=UserLogin, status_code=201)
 async def create_user(user: UserCreation):
     return await userservice.creating_user(user)
 

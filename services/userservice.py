@@ -1,10 +1,9 @@
-from bson.errors import InvalidId
+from fastapi import HTTPException
+from pymongo.errors import DuplicateKeyError
 
 from database import users_collection
 from models.user import UserCreation, UserLogin
-from fastapi import HTTPException
-from bson import ObjectId
-
+from services.ids import to_object_id
 
 
 def user_from_mongodb(doc) -> UserLogin:
@@ -17,25 +16,19 @@ def user_from_mongodb(doc) -> UserLogin:
 
 
 async def creating_user(user_info: UserCreation) -> UserLogin:
-    existing_user = await users_collection.find_one({"email": user_info.email})
-    if existing_user:
+    # The unique index on email is the real guard; this check gives a clear message first.
+    if await users_collection.find_one({"email": user_info.email}):
         raise HTTPException(status_code=400, detail="email already exists")
-
-    user_dictionary = user_info.model_dump()
-    response = await users_collection.insert_one(user_dictionary)
+    try:
+        response = await users_collection.insert_one(user_info.model_dump())
+    except DuplicateKeyError:
+        raise HTTPException(status_code=400, detail="email already exists")
     creation = await users_collection.find_one({"_id": response.inserted_id})
     return user_from_mongodb(creation)
 
 
-
-
 async def get_user_by_id(user_id: str) -> UserLogin:
-    try:
-        object_id=ObjectId(user_id)
-    except InvalidId:
-        raise HTTPException(status_code=400, detail="Invalid user id")
-    doc = await users_collection.find_one({"_id": object_id})
+    doc = await users_collection.find_one({"_id": to_object_id(user_id, "user")})
     if not doc:
         raise HTTPException(status_code=404, detail="User does not exist")
-
     return user_from_mongodb(doc)

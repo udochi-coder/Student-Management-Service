@@ -6,7 +6,7 @@ router = APIRouter(prefix="/courses", tags=["Courses"])
 
 
 
-@router.post("/courses", response_model=CourseResponse)
+@router.post("", response_model=CourseResponse, status_code=201)
 async def create_course(course: CourseCreation):
     return await courseservice.creating_course(course)
 

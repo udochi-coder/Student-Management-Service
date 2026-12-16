@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 
@@ -11,7 +11,7 @@ class EnrollmentCreation(BaseModel):
 class GradesAssignment(BaseModel):
     student_id:str
     course_id:str
-    grade:float
+    grade: float = Field(ge=0, le=100)
 
 class EnrollmentResponse(BaseModel):
     id:str
